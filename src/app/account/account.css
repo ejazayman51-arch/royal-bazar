@@ -1,0 +1,251 @@
+
+.account-page {
+  min-height: 100vh;
+  background: #f8f6f1;
+  color: #30271f;
+  font-family: "Inter", sans-serif;
+}
+
+.account-header {
+  height: 90px;
+  padding: 0 8%;
+  background: #fff;
+  border-bottom: 1px solid #e9e2d7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.account-brand {
+  color: #a27b42;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-decoration: none;
+}
+
+.account-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #665746;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.account-back:hover {
+  color: #a27b42;
+}
+
+.account-container {
+  width: min(900px, 90%);
+  margin: 65px auto;
+}
+
+.account-heading {
+  margin-bottom: 35px;
+}
+
+.account-heading > span {
+  color: #a27b42;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.account-heading h1 {
+  margin: 13px 0 9px;
+  color: #30271f;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(27px, 4vw, 36px);
+  font-weight: 800;
+}
+
+.account-heading p {
+  color: #82786d;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.account-card {
+  padding: 32px;
+  background: #fff;
+  border: 1px solid #eae2d6;
+  border-radius: 13px;
+  box-shadow: 0 8px 30px rgba(67, 49, 29, 0.04);
+}
+
+.account-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 23px;
+  margin-bottom: 5px;
+  border-bottom: 1px solid #eee8df;
+  color: #a27b42;
+}
+
+.account-card-heading h2 {
+  margin: 0;
+  color: #30271f;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.account-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid #f0ebe4;
+}
+
+.account-info:last-child {
+  border-bottom: none;
+}
+
+.account-info span {
+  color: #8a8075;
+  font-size: 13px;
+}
+
+.account-info strong {
+  color: #3b3026;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.account-action-link,
+.account-logout-button {
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.account-action-link {
+  background: #a27b42;
+  border: 1px solid #a27b42;
+  color: #fff;
+}
+
+.account-action-link:hover {
+  background: #886333;
+}
+
+.account-logout-button {
+  background: #fff;
+  border: 1px solid #e6d9c7;
+  color: #6e5740;
+}
+
+.account-logout-button:hover {
+  background: #f5efe6;
+}
+
+.account-logout-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.account-error {
+  padding: 12px 15px;
+  margin-bottom: 18px;
+  background: #fff0ef;
+  border: 1px solid #f2ceca;
+  border-radius: 7px;
+  color: #b42318;
+  font-size: 13px;
+}
+
+.account-loading {
+  min-height: 100vh;
+  background: #f8f6f1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  color: #a27b42;
+}
+
+.account-loading p {
+  color: #75695c;
+  font-size: 14px;
+}
+
+.account-spinner {
+  animation: account-spin 1s linear infinite;
+}
+
+@keyframes account-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 600px) {
+  .account-header {
+    height: 75px;
+    padding: 0 5%;
+  }
+
+  .account-brand {
+    font-size: 18px;
+  }
+
+  .account-back {
+    font-size: 11px;
+  }
+
+  .account-container {
+    margin: 40px auto;
+  }
+
+  .account-card {
+    padding: 22px 18px;
+  }
+
+  .account-info {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .account-info strong {
+    text-align: left;
+  }
+
+  .account-actions {
+    flex-direction: column;
+  }
+
+  .account-action-link,
+  .account-logout-button {
+    width: 100%;
+  }
+}
+
