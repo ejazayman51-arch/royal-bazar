@@ -1,4 +1,3 @@
-
 @import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap");
 
 /* =========================================
@@ -2104,4 +2103,208 @@ input:focus-visible {
 .rb-collection-card,
 .rb-delivery-card {
   min-width: 0;
+}
+
+
+
+/* =========================================
+   ROYAL BAZAR - LOGO SIZE & ALIGNMENT FIX
+========================================= */
+
+/* Logo alignment */
+.rb-logo {
+  width: 178px;
+  min-width: 150px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  line-height: 1;
+}
+
+.rb-logo-svg {
+  width: 100%;
+  height: auto;
+  max-height: 76px;
+  display: block;
+  overflow: visible;
+}
+
+/* RB initials */
+.rb-logo-initials {
+  font-size: 80px;
+  font-weight: 800;
+  letter-spacing: -10px;
+}
+
+/* ROYAL BAZAR name */
+.rb-logo-curved {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 2.3px;
+}
+
+/* Footer logo */
+.rb-footer-brand .rb-logo {
+  width: 165px;
+}
+
+/* Tablet */
+@media (max-width: 850px) {
+  .rb-logo {
+    width: 150px;
+    min-width: 135px;
+  }
+
+  .rb-logo-svg {
+    max-height: 68px;
+  }
+
+  .rb-logo-curved {
+    font-size: 16px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 580px) {
+  .rb-logo {
+    width: 138px;
+    min-width: 125px;
+  }
+
+  .rb-logo-svg {
+    max-height: 63px;
+  }
+
+  .rb-logo-initials {
+    font-size: 76px;
+  }
+
+  .rb-logo-curved {
+    font-size: 15px;
+    letter-spacing: 2px;
+  }
+
+  .rb-footer-brand .rb-logo {
+    width: 150px;
+  }
+}
+
+/* Extra small mobile */
+@media (max-width: 380px) {
+  .rb-logo {
+    width: 125px;
+    min-width: 115px;
+  }
+
+  .rb-logo-curved {
+    font-size: 14px;
+    letter-spacing: 1.8px;
+  }
+}
+
+
+/* =========================================
+   ROYAL BAZAR - PROFESSIONAL HEADER ALIGNMENT
+========================================= */
+
+/* Desktop header */
+.rb-header-inner {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 24px;
+}
+
+/* Logo at far left */
+.rb-logo {
+  width: 175px;
+  min-width: 175px;
+  flex: 0 0 175px;
+  margin: 0 auto 0 0;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.rb-logo-svg {
+  width: 100%;
+  height: auto;
+  max-height: 76px;
+  display: block;
+}
+
+/* Brand name */
+.rb-logo-curved {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 2.3px;
+}
+
+/* RB initials */
+.rb-logo-initials {
+  font-size: 80px;
+  font-weight: 800;
+}
+
+/* Navigation in center */
+.rb-navigation {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+/* Tablet */
+@media (min-width: 851px) and (max-width: 1100px) {
+  .rb-header-inner {
+    gap: 12px;
+  }
+
+  .rb-logo {
+    width: 135px;
+    min-width: 135px;
+    flex-basis: 135px;
+  }
+
+  .rb-logo-curved {
+    font-size: 14px;
+    letter-spacing: 1.5px;
+  }
+}
+
+/* Mobile and tablet header */
+@media (max-width: 850px) {
+  .rb-header-inner {
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .rb-logo {
+    width: 145px;
+    min-width: 145px;
+    flex-basis: 145px;
+    margin-right: auto;
+  }
+
+  .rb-logo-curved {
+    font-size: 15px;
+    letter-spacing: 1.8px;
+  }
+
+  .rb-header-actions {
+    margin-left: 0;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 380px) {
+  .rb-logo {
+    width: 125px;
+    min-width: 125px;
+    flex-basis: 125px;
+  }
+
+  .rb-logo-curved {
+    font-size: 13px;
+    letter-spacing: 1.5px;
+  }
 }
