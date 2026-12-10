@@ -197,10 +197,9 @@ export async function POST(request: NextRequest) {
         currency: "PKR",
         amount: amountInPaisa,
         metadata: {
-          order_id: String(order.id),
-          order_number: String(order.order_number),
-          customer_id: user.id,
-        },
+  source: "custom",
+  order_id: String(order.id),
+},
         include_fees: false,
       });
 
