@@ -1,10 +1,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { createRequire } from "node:module";
+import { Safepay } from "@sfpy/node-sdk";
 import { createClient } from "@/lib/supabase/server";
 
-const require = createRequire(import.meta.url);
-const Safepay = require("@sfpy/node-core");
 
 type CheckoutItem = {
   id: string;
@@ -36,6 +34,7 @@ export async function POST(request: NextRequest) {
   try {
     const secretKey = process.env.SAFEPAY_SECRET_KEY;
     const apiKey = process.env.SAFEPAY_API_KEY;
+    const webhookSecret = process.env.SAFEPAY_WEBHOOK_SECRET;
 
     const host =
       process.env.SAFEPAY_HOST ||
@@ -43,16 +42,23 @@ export async function POST(request: NextRequest) {
 
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
-    if (!secretKey || !apiKey || !siteUrl) {
+    if (!secretKey || !apiKey || !webhookSecret || !siteUrl) {
       return NextResponse.json(
         { error: "Safepay environment variables are missing." },
         { status: 500 }
       );
     }
 
+    // Keep the actual runtime environment value.
+    // Use the SDK constructor type for TypeScript compatibility.
+    const environment = (
+      host.includes("sandbox") ? "sandbox" : "production"
+    ) as ConstructorParameters<typeof Safepay>[0]["environment"];
+
+    const baseUrl = siteUrl.replace(/\/+$/, "");
+
     supabase = await createClient();
 
-    // Require an authenticated account.
     const {
       data: { user },
       error: authError,
@@ -65,7 +71,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Require verified email ownership.
     if (!user.email || !user.email_confirmed_at) {
       return NextResponse.json(
         {
@@ -76,8 +81,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Always use the authenticated account email.
-    // Never trust the email supplied in the checkout request.
     const accountEmail = user.email.trim().toLowerCase();
 
     const body = await request.json();
@@ -110,10 +113,7 @@ export async function POST(request: NextRequest) {
 
     if (!fullName || !phone || !address || !city) {
       return NextResponse.json(
-        {
-          error:
-            "Please complete all required customer details.",
-        },
+        { error: "Please complete all required customer details." },
         { status: 400 }
       );
     }
@@ -142,8 +142,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Create online order through Supabase.
-    // Database independently verifies email, prices and stock.
+    // Create order through secure Supabase RPC.
     const { data: order, error: orderError } =
       await supabase.rpc("place_online_order", {
         p_customer: {
@@ -160,8 +159,7 @@ export async function POST(request: NextRequest) {
 
     if (orderError || !order) {
       throw new Error(
-        orderError?.message ||
-          "Unable to create online order."
+        orderError?.message || "Unable to create online order."
       );
     }
 
@@ -174,86 +172,50 @@ export async function POST(request: NextRequest) {
       !Number.isFinite(orderTotal) ||
       orderTotal <= 0
     ) {
-      throw new Error(
-        "Invalid order details received from Supabase."
-      );
+      throw new Error("Invalid order details received from Supabase.");
     }
 
-    const safepay = new Safepay(secretKey, {
-      authType: "secret",
-      host,
+    const safepay = new Safepay({
+      environment,
+      apiKey,
+      v1Secret: secretKey,
+      webhookSecret,
     });
 
-    // Safepay expects the amount in paisa.
+    // Amount is in paisa.
     const amountInPaisa = Math.round(orderTotal * 100);
 
-    // Create Safepay payment session.
-    const sessionResponse =
-      await safepay.payments.session.setup({
-        merchant_api_key: apiKey,
-        intent: "CYBERSOURCE",
-        mode: "payment",
-        entry_mode: "raw",
-        currency: "PKR",
-        amount: amountInPaisa,
-        metadata: {
-  source: "custom",
-  order_id: String(order.id),
-},
-        include_fees: false,
-      });
+    // Create Safepay payment.
+    const paymentResponse = await safepay.payments.create({
+      amount: amountInPaisa,
+      currency: "PKR",
+    });
 
-    const tracker =
-      sessionResponse?.data?.tracker?.token;
+    const tracker = paymentResponse?.token;
 
-    if (!tracker) {
-      throw new Error(
-        "Safepay did not return a payment tracker."
-      );
-    }
-
-    // Generate temporary Safepay authentication token.
-    const passportResponse =
-      await safepay.auth.passport.create();
-
-    const temporaryToken = passportResponse?.data;
-
-    if (
-      !temporaryToken ||
-      typeof temporaryToken !== "string"
-    ) {
-      throw new Error(
-        "Unable to create Safepay authentication token."
-      );
+    if (!tracker || typeof tracker !== "string") {
+      throw new Error("Safepay did not return a payment token.");
     }
 
     // Generate hosted checkout URL.
-    const checkoutResponse =
-      await safepay.checkouts.payment.create({
-        tracker,
-        tbt: temporaryToken,
-        environment: "sandbox",
-        source: "hosted",
-        redirect_url: `${siteUrl}/orders?payment=pending`,
-        cancel_url: `${siteUrl}/checkout?payment=cancelled`,
-      });
-
-    const checkoutUrl =
-      typeof checkoutResponse === "string"
-        ? checkoutResponse
-        : checkoutResponse?.url;
+    const checkoutUrl = safepay.checkout.create({
+      token: tracker,
+      orderId: String(order.order_number || order.id),
+      cancelUrl: `${baseUrl}/checkout?payment=cancelled`,
+      redirectUrl: `${baseUrl}/orders?payment=pending`,
+      source: "custom",
+      webhooks: true,
+    });
 
     if (
       !checkoutUrl ||
       typeof checkoutUrl !== "string" ||
       !checkoutUrl.startsWith("https://")
     ) {
-      throw new Error(
-        "Safepay did not return a valid checkout URL."
-      );
+      throw new Error("Safepay did not return a valid checkout URL.");
     }
 
-    // Save tracker against the authenticated customer's order.
+    // Attach tracker to customer's order.
     const { error: trackerError } = await supabase.rpc(
       "attach_safepay_tracker",
       {
@@ -275,8 +237,7 @@ export async function POST(request: NextRequest) {
       orderNumber: order.order_number,
     });
   } catch (error) {
-    // Cancel the pending order if payment setup fails.
-    // Existing database trigger restores reserved stock.
+    // Cancel pending order and restore stock through database trigger.
     if (supabase && createdOrderId !== null) {
       const { error: cancelError } = await supabase.rpc(
         "cancel_pending_safepay_order",

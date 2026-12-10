@@ -1,10 +1,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { createRequire } from "node:module";
+import { Safepay } from "@sfpy/node-sdk";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 
-const require = createRequire(import.meta.url);
-const Safepay = require("@sfpy/node-core");
 
 type SafepayEvent = {
   type?: string;
@@ -24,6 +22,7 @@ type SafepayEvent = {
 export async function POST(request: NextRequest) {
   try {
     const secretKey = process.env.SAFEPAY_SECRET_KEY;
+    const apiKey = process.env.SAFEPAY_API_KEY;
     const webhookSecret = process.env.SAFEPAY_WEBHOOK_SECRET;
 
     const host =
@@ -35,6 +34,7 @@ export async function POST(request: NextRequest) {
 
     if (
       !secretKey ||
+      !apiKey ||
       !webhookSecret ||
       !supabaseUrl ||
       !serviceRoleKey
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Read the original raw request body.
+    // Read original request body.
     const rawBody = await request.text();
 
     const signature = request.headers.get("x-sfpy-signature");
@@ -59,23 +59,45 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Initialize Safepay using its documented SDK factory pattern.
-    const safepay = Safepay(secretKey, {
-      authType: "secret",
-      host,
-    });
-
     let event: SafepayEvent;
 
-    // Verify the original webhook signature.
     try {
-      event = safepay.webhooks.constructEvent(
-        rawBody,
-        signature,
-        webhookSecret
+      event = JSON.parse(rawBody) as SafepayEvent;
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid webhook JSON payload." },
+        { status: 400 }
       );
-    } catch (error) {
-      console.error("Safepay signature verification failed:", error);
+    }
+
+    // Preserve sandbox at runtime while satisfying SDK typing.
+    const environment = (
+      host.includes("sandbox") ? "sandbox" : "production"
+    ) as ConstructorParameters<typeof Safepay>[0]["environment"];
+
+    const safepay = new Safepay({
+      environment,
+      apiKey,
+      v1Secret: secretKey,
+      webhookSecret,
+    });
+
+    // SDK verifies HMAC using body.data and x-sfpy-signature.
+    const sdkRequest = {
+      body: event,
+      headers: {
+        "x-sfpy-signature": signature,
+      },
+    };
+
+    const signatureValid = await safepay.verify.webhook(
+      sdkRequest as unknown as Parameters<
+        typeof safepay.verify.webhook
+      >[0]
+    );
+
+    if (!signatureValid) {
+      console.error("Safepay webhook signature verification failed.");
 
       return NextResponse.json(
         { error: "Invalid Safepay webhook signature." },
@@ -83,7 +105,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Ignore unrelated event types.
+    // Ignore unrelated events.
     if (event.type !== "payment.succeeded") {
       return NextResponse.json({
         received: true,
@@ -121,7 +143,7 @@ export async function POST(request: NextRequest) {
       }
     );
 
-    // Find the exact order associated with this tracker.
+    // Find exact order associated with tracker.
     const { data: order, error: orderError } = await supabase
       .from("orders")
       .select(
@@ -166,7 +188,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Acknowledge duplicate successful notifications.
+    // Acknowledge duplicate notifications.
     if (order.payment_status === "Paid") {
       return NextResponse.json({
         received: true,
@@ -174,16 +196,15 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Never mark cancelled or inventory-restored orders as paid.
+    // Never mark cancelled/restored orders as paid.
     if (
       order.order_status === "Cancelled" ||
       order.inventory_restored === true
     ) {
-      console.error("Payment received for a cancelled/restored order:", {
-        orderId: order.id,
-        orderStatus: order.order_status,
-        inventoryRestored: order.inventory_restored,
-      });
+      console.error(
+        "Payment received for a cancelled/restored order:",
+        order.id
+      );
 
       return NextResponse.json(
         { error: "This order has already been cancelled." },
@@ -201,7 +222,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Update only if the order is still pending and stock is not restored.
+    // Update only if order is still pending.
     const { data: updatedOrder, error: updateError } = await supabase
       .from("orders")
       .update({
@@ -228,7 +249,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (!updatedOrder) {
-      // Check whether another webhook delivery already processed it.
+      // Check whether another webhook already processed it.
       const { data: latestOrder, error: latestError } = await supabase
         .from("orders")
         .select("payment_status, order_status")
@@ -236,7 +257,10 @@ export async function POST(request: NextRequest) {
         .maybeSingle();
 
       if (latestError) {
-        console.error("Unable to verify latest order status:", latestError);
+        console.error(
+          "Unable to verify latest order status:",
+          latestError
+        );
 
         return NextResponse.json(
           { error: "Unable to verify payment status." },
