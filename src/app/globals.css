@@ -1,3 +1,4 @@
+
 @import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap");
 
 /* =========================================
@@ -44,7 +45,9 @@ body {
 }
 
 button,
-input {
+input,
+textarea,
+select {
   font: inherit;
 }
 
@@ -53,18 +56,20 @@ button {
 }
 
 a {
-  text-decoration: none;
   color: inherit;
+  text-decoration: none;
 }
 
 img {
-  max-width: 100%;
   display: block;
+  max-width: 100%;
 }
 
 button:focus-visible,
 a:focus-visible,
-input:focus-visible {
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
@@ -75,12 +80,14 @@ input:focus-visible {
 }
 
 .royal-bazar {
-  min-height: 100vh;
   width: 100%;
+  min-height: 100vh;
   overflow: hidden;
 }
 
-/* BLACK TOP STRIP */
+/* =========================================
+   TOP STRIP
+========================================= */
 
 .top-bar {
   width: 100%;
@@ -93,7 +100,9 @@ input:focus-visible {
   display: none;
 }
 
-/* HEADER */
+/* =========================================
+   HEADER
+========================================= */
 
 .rb-header {
   position: sticky;
@@ -109,25 +118,28 @@ input:focus-visible {
   min-height: 91px;
   margin: auto;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
-  gap: 18px;
+  gap: 24px;
 }
 
 /* LOGO */
 
 .rb-logo {
-  width: 160px;
-  min-width: 125px;
-  flex-shrink: 0;
+  width: 175px;
+  min-width: 175px;
+  flex: 0 0 175px;
+  margin-right: auto;
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
+  line-height: 1;
 }
 
 .rb-logo-svg {
   width: 100%;
   height: auto;
+  max-height: 76px;
   display: block;
   overflow: visible;
 }
@@ -135,7 +147,7 @@ input:focus-visible {
 .rb-logo-initials {
   fill: var(--gold-dark);
   font-family: var(--font);
-  font-size: 76px;
+  font-size: 80px;
   font-weight: 800;
   letter-spacing: -10px;
 }
@@ -143,9 +155,9 @@ input:focus-visible {
 .rb-logo-curved {
   fill: var(--gold-dark);
   font-family: var(--font);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 2px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 2.3px;
 }
 
 .rb-footer-brand .rb-logo-initials,
@@ -156,7 +168,7 @@ input:focus-visible {
 /* NAVIGATION */
 
 .rb-navigation {
-  flex: 1;
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -184,23 +196,22 @@ input:focus-visible {
   width: 190px;
   min-width: 145px;
   height: 40px;
+  padding: 0 9px 0 14px;
   display: flex;
   align-items: center;
-  padding: 0 9px 0 14px;
   border: 1px solid var(--border);
   border-radius: 30px;
   background: var(--cream);
 }
 
 .rb-search input {
-  min-width: 0;
   width: 100%;
+  min-width: 0;
   border: none;
   outline: none;
   background: transparent;
   color: var(--ink);
   font-size: 11px;
-  font-weight: 400;
 }
 
 .rb-search input::placeholder {
@@ -208,16 +219,16 @@ input:focus-visible {
 }
 
 .rb-search button {
-  border: none;
-  background: transparent;
-  color: var(--gold-dark);
+  padding: 5px;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 5px;
+  border: none;
+  background: transparent;
+  color: var(--gold-dark);
 }
 
-/* HEADER ICONS */
+/* HEADER ACTIONS */
 
 .rb-header-actions {
   display: flex;
@@ -227,30 +238,27 @@ input:focus-visible {
 
 .rb-header-actions button {
   position: relative;
+  padding: 3px;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 3px;
   border: none;
   color: var(--ink);
   background: transparent;
   transition: color 0.2s ease;
 }
 
-.rb-header-actions button:hover {
+.rb-header-actions button:hover,
+.rb-header-link:hover {
   color: var(--gold-dark);
 }
 
 .rb-header-link {
   display: inline-flex;
-  align-items: center;
   justify-content: center;
+  align-items: center;
   color: var(--ink);
   transition: color 0.2s ease;
-}
-
-.rb-header-link:hover {
-  color: var(--gold-dark);
 }
 
 .header-count {
@@ -260,10 +268,10 @@ input:focus-visible {
   min-width: 17px;
   height: 17px;
   padding: 0 4px;
-  border-radius: 50%;
   display: flex;
-  align-items: center;
   justify-content: center;
+  align-items: center;
+  border-radius: 50%;
   color: white;
   background: var(--gold-dark);
   font-size: 9px;
@@ -281,7 +289,9 @@ input:focus-visible {
   color: var(--dark);
 }
 
-/* NOTIFICATION */
+/* =========================================
+   NOTIFICATION
+========================================= */
 
 .rb-notice {
   position: fixed;
@@ -315,16 +325,18 @@ input:focus-visible {
 
 .rb-notice button {
   display: flex;
+  border: none;
   background: transparent;
   color: var(--muted);
-  border: none;
 }
 
-/* HERO */
+/* =========================================
+   HERO SECTION
+========================================= */
 
 .rb-hero {
-  width: 100%;
   position: relative;
+  width: 100%;
   overflow: hidden;
   background:
     radial-gradient(circle at 76% 45%, rgba(194, 155, 105, 0.25), transparent 40%),
@@ -335,11 +347,11 @@ input:focus-visible {
   width: min(1440px, calc(100% - 55px));
   min-height: 425px;
   margin: auto;
+  padding: 35px 0 42px;
   display: grid;
   grid-template-columns: 0.95fr 1.05fr;
   align-items: center;
   gap: 22px;
-  padding: 35px 0 42px;
 }
 
 .rb-hero-content {
@@ -369,11 +381,11 @@ input:focus-visible {
 }
 
 .rb-hero-features {
+  margin-top: 22px;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 9px;
-  margin-top: 22px;
 }
 
 .rb-hero-features span {
@@ -393,13 +405,13 @@ input:focus-visible {
   margin-top: 25px;
   padding: 0 23px;
   display: inline-flex;
-  align-items: center;
   justify-content: center;
+  align-items: center;
   gap: 12px;
-  color: white;
-  background: linear-gradient(135deg, #c29a5d, #90652e);
   border: none;
   border-radius: 28px;
+  color: white;
+  background: linear-gradient(135deg, #c29a5d, #90652e);
   font-size: 12px;
   font-weight: 700;
   box-shadow: 0 7px 20px rgba(143, 102, 49, 0.18);
@@ -470,8 +482,8 @@ input:focus-visible {
   height: 135px;
   right: 2%;
   top: 145px;
-  transform: rotate(5deg);
   z-index: 3;
+  transform: rotate(5deg);
 }
 
 .rb-hero-wallet {
@@ -479,8 +491,8 @@ input:focus-visible {
   height: 105px;
   left: 24%;
   bottom: 10px;
-  transform: rotate(6deg);
   z-index: 4;
+  transform: rotate(6deg);
 }
 
 .rb-hero-caption {
@@ -511,7 +523,9 @@ input:focus-visible {
   font-weight: 700;
 }
 
-/* COMMON SECTION */
+/* =========================================
+   COMMON SECTIONS
+========================================= */
 
 .rb-section {
   width: min(1440px, calc(100% - 55px));
@@ -519,11 +533,11 @@ input:focus-visible {
 }
 
 .rb-section-heading {
+  margin-bottom: 25px;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
   gap: 15px;
-  margin-bottom: 25px;
 }
 
 .rb-section-eyebrow {
@@ -555,7 +569,9 @@ input:focus-visible {
   font-weight: 700;
 }
 
-/* CATEGORIES */
+/* =========================================
+   CATEGORIES
+========================================= */
 
 .rb-categories {
   padding-top: 43px;
@@ -577,11 +593,11 @@ input:focus-visible {
 
 .rb-category-image {
   position: relative;
+  height: 130px;
+  overflow: hidden;
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 130px;
-  overflow: hidden;
   border: 1px solid rgba(181, 138, 75, 0.12);
   border-radius: 12px;
   background: linear-gradient(145deg, #f4e6de, #fffaf5);
@@ -639,7 +655,9 @@ input:focus-visible {
   border: 2px solid var(--gold);
 }
 
-/* FEATURED PRODUCTS */
+/* =========================================
+   FEATURED PRODUCTS
+========================================= */
 
 .rb-products-section {
   padding: 49px 0 43px;
@@ -647,27 +665,26 @@ input:focus-visible {
 }
 
 .rb-products-heading {
-  text-align: center;
   margin-bottom: 24px;
+  text-align: center;
 }
 
 .rb-products-heading h2 {
   font-size: clamp(29px, 3vw, 39px);
-  font-weight: 700;
 }
 
 .rb-products-heading > p {
+  margin-top: 10px;
   color: var(--muted);
   font-size: 11px;
-  margin-top: 10px;
 }
 
 .rb-heading-decoration {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 13px;
   margin: 9px 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 13px;
 }
 
 .rb-heading-decoration span {
@@ -685,12 +702,12 @@ input:focus-visible {
 /* PRODUCT FILTER */
 
 .rb-filter-row {
+  margin-bottom: 24px;
   display: flex;
   justify-content: center;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 24px;
 }
 
 .rb-filter-row button {
@@ -722,9 +739,9 @@ input:focus-visible {
 .rb-product-card {
   min-width: 0;
   overflow: hidden;
-  background: var(--ivory);
   border: 1px solid #e9dfd4;
   border-radius: 12px;
+  background: var(--ivory);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -749,9 +766,9 @@ input:focus-visible {
 .rb-product-image > a {
   position: relative;
   z-index: 1;
-  display: block;
   width: 100%;
   height: 100%;
+  display: block;
 }
 
 .rb-product-image > a img {
@@ -769,26 +786,24 @@ input:focus-visible {
 
 .rb-product-badge {
   position: absolute;
-  z-index: 3;
   top: 9px;
   left: 9px;
+  z-index: 3;
   padding: 5px 10px;
+  border-radius: 20px;
   color: white;
   background: var(--gold-dark);
-  border-radius: 20px;
   font-size: 9px;
   font-weight: 700;
 }
 
-/* =========================================
-   WISHLIST HEART - FIXED
-========================================= */
+/* WISHLIST HEART */
 
 .rb-wishlist-button {
   position: absolute;
-  z-index: 10;
   top: 9px;
   right: 9px;
+  z-index: 10;
   width: 36px;
   height: 36px;
   padding: 0;
@@ -798,28 +813,22 @@ input:focus-visible {
   border: 1px solid #e9dfd2;
   border-radius: 50%;
   color: #857b70;
-  background: #ffffff;
+  background: #fff;
   cursor: pointer;
   pointer-events: auto;
-  transition:
-    color 0.2s ease,
-    background 0.2s ease,
-    border-color 0.2s ease,
-    transform 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .rb-wishlist-button svg {
   display: block;
-  pointer-events: none;
   fill: transparent;
+  pointer-events: none;
   transition: fill 0.2s ease;
 }
 
-/* Added product: red filled heart */
-
 .rb-wishlist-button.rb-wishlist-active {
   color: #d9364f;
-  background: #ffffff;
+  background: #fff;
   border-color: #d9364f;
 }
 
@@ -827,21 +836,17 @@ input:focus-visible {
   fill: #d9364f;
 }
 
-/* Not added: neutral heart */
-
 .rb-wishlist-button:not(.rb-wishlist-active) {
   color: #857b70;
-  background: #ffffff;
+  background: #fff;
 }
 
 .rb-wishlist-button:not(.rb-wishlist-active):hover {
   color: #857b70;
-  background: #ffffff;
+  background: #fff;
   border-color: var(--gold);
   transform: scale(1.06);
 }
-
-/* Added heart hover */
 
 .rb-wishlist-button.rb-wishlist-active:hover {
   color: #bb263e;
@@ -889,11 +894,11 @@ input:focus-visible {
 }
 
 .rb-product-bottom {
+  margin-top: 9px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 5px;
-  margin-top: 9px;
 }
 
 .rb-product-bottom strong {
@@ -921,7 +926,7 @@ input:focus-visible {
   background: var(--dark);
 }
 
-/* EMPTY SEARCH RESULTS */
+/* EMPTY SEARCH */
 
 .rb-no-products {
   min-height: 180px;
@@ -930,8 +935,8 @@ input:focus-visible {
   justify-content: center;
   align-items: center;
   gap: 9px;
-  text-align: center;
   color: var(--muted);
+  text-align: center;
 }
 
 .rb-no-products h3 {
@@ -955,9 +960,9 @@ input:focus-visible {
 /* VIEW ALL */
 
 .rb-view-all {
+  margin-top: 30px;
   display: flex;
   justify-content: center;
-  margin-top: 30px;
 }
 
 .rb-view-all a {
@@ -981,16 +986,17 @@ input:focus-visible {
   background: var(--gold-dark);
 }
 
-/* COLLECTION BANNERS */
+/* =========================================
+   COLLECTION BANNERS
+========================================= */
 
 .rb-collections {
-  padding-top: 49px;
-  padding-bottom: 49px;
+  padding: 49px 0;
 }
 
 .rb-collection-heading {
-  text-align: center;
   margin-bottom: 26px;
+  text-align: center;
 }
 
 .rb-collection-heading p {
@@ -1006,10 +1012,10 @@ input:focus-visible {
 }
 
 .rb-collection-card {
-  min-height: 220px;
   position: relative;
-  overflow: hidden;
+  min-height: 220px;
   padding: 28px;
+  overflow: hidden;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1080,7 +1086,9 @@ input:focus-visible {
   mix-blend-mode: multiply;
 }
 
-/* DELIVERY POLICY */
+/* =========================================
+   DELIVERY POLICY
+========================================= */
 
 .rb-delivery-section {
   padding-bottom: 37px;
@@ -1149,7 +1157,9 @@ input:focus-visible {
   font-weight: 700;
 }
 
-/* SERVICES */
+/* =========================================
+   SERVICES
+========================================= */
 
 .rb-services {
   padding: 27px 0 36px;
@@ -1167,8 +1177,8 @@ input:focus-visible {
 }
 
 .rb-service-item > svg {
-  color: var(--gold-dark);
   flex-shrink: 0;
+  color: var(--gold-dark);
 }
 
 .rb-service-item h3 {
@@ -1183,12 +1193,14 @@ input:focus-visible {
   font-size: 9px;
 }
 
-/* ABOUT SECTION */
+/* =========================================
+   ABOUT SECTION
+========================================= */
 
 .rb-about-section {
   padding: 57px 20px;
-  text-align: center;
   background: linear-gradient(120deg, #30271d, #59452f);
+  text-align: center;
 }
 
 .rb-about-content {
@@ -1222,8 +1234,8 @@ input:focus-visible {
   min-height: 43px;
   padding: 0 22px;
   display: inline-flex;
-  align-items: center;
   justify-content: center;
+  align-items: center;
   gap: 10px;
   border: 1px solid var(--gold-light);
   border-radius: 25px;
@@ -1238,11 +1250,13 @@ input:focus-visible {
   background: var(--gold-light);
 }
 
-/* FOOTER */
+/* =========================================
+   FOOTER
+========================================= */
 
 .rb-footer {
-  background: #282219;
   color: #f9f0e4;
+  background: #282219;
 }
 
 .rb-footer-main {
@@ -1256,13 +1270,16 @@ input:focus-visible {
 
 .rb-footer-brand {
   display: flex;
-  align-items: flex-start;
   flex-direction: column;
+  align-items: flex-start;
   gap: 12px;
 }
 
 .rb-footer-brand .rb-logo {
-  width: 155px;
+  width: 165px;
+  min-width: 0;
+  flex: 0 0 auto;
+  margin: 0;
 }
 
 .rb-footer-brand > p {
@@ -1300,14 +1317,14 @@ input:focus-visible {
 }
 
 .rb-footer-contact p svg {
-  color: var(--gold-light);
   flex-shrink: 0;
+  color: var(--gold-light);
 }
 
 .rb-social-links {
+  margin-top: 8px;
   display: flex;
   gap: 11px;
-  margin-top: 8px;
 }
 
 .rb-social-links a {
@@ -1331,45 +1348,60 @@ input:focus-visible {
   min-height: 49px;
   padding: 11px 30px;
   display: flex;
-  align-items: center;
   justify-content: space-between;
+  align-items: center;
   gap: 15px;
   border-top: 1px solid rgba(223, 196, 154, 0.25);
   color: #d1c4b3;
   font-size: 10px;
 }
 
-/* TABLET */
+/* =========================================
+   TABLET AND SMALL LAPTOP
+========================================= */
 
 @media (max-width: 1100px) {
   .rb-header-inner {
-    gap: 11px;
+    width: calc(100% - 32px);
+    gap: 12px;
   }
 
   .rb-logo {
     width: 135px;
+    min-width: 135px;
+    flex-basis: 135px;
+  }
+
+  .rb-logo-curved {
+    font-size: 14px;
+    letter-spacing: 1.5px;
   }
 
   .rb-navigation {
-    gap: 1px;
+    gap: 0;
   }
 
   .rb-nav-link {
-    padding: 9px 7px;
-    font-size: 10px;
+    padding: 8px 6px;
+    font-size: 9px;
   }
 
   .rb-search {
-    width: 160px;
+    width: 145px;
+    min-width: 125px;
+  }
+
+  .rb-header-actions {
+    gap: 10px;
   }
 
   .rb-category-grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     row-gap: 20px;
   }
 
   .rb-products-grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .rb-footer-main {
@@ -1381,25 +1413,48 @@ input:focus-visible {
   }
 }
 
-/* MOBILE NAVIGATION */
+/* =========================================
+   TABLET NAVIGATION
+========================================= */
 
 @media (max-width: 850px) {
   .rb-header-inner {
+    width: calc(100% - 32px);
     min-height: 78px;
-    flex-wrap: wrap;
     padding: 8px 0;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .rb-logo {
+    width: 145px;
+    min-width: 145px;
+    flex-basis: 145px;
+    margin-right: auto;
+  }
+
+  .rb-logo-svg {
+    max-height: 68px;
+  }
+
+  .rb-logo-curved {
+    font-size: 15px;
+    letter-spacing: 1.8px;
   }
 
   .rb-navigation {
-    display: none;
     position: absolute;
     top: 100%;
     left: 0;
+    z-index: 120;
     width: 100%;
+    max-height: calc(100vh - 125px);
     padding: 12px 24px 18px;
+    display: none;
     flex-direction: column;
     align-items: stretch;
     gap: 0;
+    overflow-y: auto;
     background: var(--ivory);
     border-top: 1px solid var(--border);
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.07);
@@ -1417,12 +1472,19 @@ input:focus-visible {
   }
 
   .rb-search {
-    margin-left: auto;
     width: 180px;
+    margin-left: auto;
   }
 
   .rb-mobile-menu-button {
+    width: 32px;
+    height: 36px;
+    flex-shrink: 0;
     display: flex;
+  }
+
+  .rb-header-actions {
+    margin-left: 0;
   }
 
   .rb-hero-inner {
@@ -1462,33 +1524,135 @@ input:focus-visible {
   }
 
   .rb-services {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* MOBILE */
+/* =========================================
+   TABLET LANDSCAPE
+========================================= */
+
+@media (min-width: 581px) and (max-width: 850px) {
+  .rb-hero-inner {
+    width: calc(100% - 36px);
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .rb-hero-content h1 {
+    font-size: clamp(39px, 6vw, 52px);
+  }
+
+  .rb-hero-visual {
+    min-width: 0;
+  }
+
+  .rb-hero-decoration {
+    width: 260px;
+    height: 260px;
+  }
+
+  .rb-category-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .rb-products-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .rb-collection-card {
+    padding: 19px;
+  }
+
+  .rb-delivery-card {
+    gap: 14px;
+    padding: 20px;
+  }
+
+  .rb-delivery-price {
+    min-width: 135px;
+    padding-left: 14px;
+  }
+
+  .rb-footer-main {
+    width: calc(100% - 40px);
+  }
+}
+
+/* SMALL TABLET */
+
+@media (min-width: 581px) and (max-width: 700px) {
+  .rb-hero-inner {
+    grid-template-columns: 1fr;
+    padding-top: 35px;
+  }
+
+  .rb-hero-content {
+    text-align: center;
+  }
+
+  .rb-hero-features {
+    justify-content: center;
+  }
+
+  .rb-hero-visual {
+    width: min(100%, 440px);
+    min-height: 285px;
+    margin: 0 auto;
+  }
+
+  .rb-hero-caption {
+    right: 5px;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
 
 @media (max-width: 580px) {
   .rb-header-inner {
     width: calc(100% - 24px);
-    gap: 10px;
+    min-height: 72px;
+    padding: 8px 0;
+    row-gap: 8px;
   }
 
   .rb-logo {
-    width: 125px;
-    min-width: 110px;
+    width: 138px;
+    min-width: 125px;
+    flex-basis: 138px;
+  }
+
+  .rb-logo-svg {
+    max-height: 63px;
+  }
+
+  .rb-logo-initials {
+    font-size: 76px;
+  }
+
+  .rb-logo-curved {
+    font-size: 15px;
+    letter-spacing: 2px;
   }
 
   .rb-search {
     order: 5;
     flex-basis: 100%;
     width: 100%;
+    height: 39px;
     margin: 0 0 5px;
   }
 
+  .rb-search input {
+    font-size: 12px;
+  }
+
   .rb-header-actions {
+    flex-shrink: 0;
+    margin-left: 0;
     gap: 11px;
-    margin-left: auto;
   }
 
   .rb-header-actions svg {
@@ -1497,6 +1661,8 @@ input:focus-visible {
   }
 
   .rb-mobile-menu-button {
+    width: 32px;
+    height: 36px;
     padding: 4px;
   }
 
@@ -1517,8 +1683,12 @@ input:focus-visible {
     padding: 37px 0 29px;
   }
 
+  .rb-hero-content {
+    text-align: left;
+  }
+
   .rb-hero-content h1 {
-    font-size: 49px;
+    font-size: clamp(42px, 11vw, 49px);
     line-height: 1.08;
   }
 
@@ -1527,41 +1697,42 @@ input:focus-visible {
   }
 
   .rb-hero-features span {
-    font-size: 8px;
     padding-right: 6px;
+    font-size: 8px;
   }
 
   .rb-hero-visual {
+    width: 100%;
     min-height: 280px;
     margin-top: 10px;
   }
 
   .rb-hero-watch {
-    right: 28%;
-    top: 5px;
     width: 140px;
     height: 160px;
+    top: 5px;
+    right: 28%;
   }
 
   .rb-hero-shirt {
-    left: 1%;
-    top: 63px;
     width: 108px;
     height: 130px;
+    top: 63px;
+    left: 1%;
   }
 
   .rb-hero-shoes {
-    right: 1%;
-    top: 103px;
     width: 106px;
     height: 95px;
+    top: 103px;
+    right: 1%;
   }
 
   .rb-hero-wallet {
-    left: 24%;
-    bottom: 4px;
     width: 80px;
     height: 74px;
+    bottom: 4px;
+    left: 24%;
   }
 
   .rb-hero-decoration {
@@ -1626,12 +1797,15 @@ input:focus-visible {
   }
 
   .rb-product-info h3 {
+    min-height: 36px;
     font-size: 11px;
+    overflow-wrap: anywhere;
   }
 
   .rb-product-description {
-    font-size: 9px;
     min-height: 44px;
+    font-size: 9px;
+    overflow-wrap: anywhere;
   }
 
   .rb-product-bottom strong {
@@ -1648,8 +1822,7 @@ input:focus-visible {
   }
 
   .rb-collections {
-    padding-top: 38px;
-    padding-bottom: 38px;
+    padding: 38px 0;
   }
 
   .rb-collection-heading h2 {
@@ -1661,8 +1834,13 @@ input:focus-visible {
   }
 
   .rb-collection-card {
+    min-width: 0;
     min-height: 195px;
     padding: 19px;
+  }
+
+  .rb-collection-card > div {
+    max-width: 68%;
   }
 
   .rb-collection-card > img {
@@ -1677,6 +1855,7 @@ input:focus-visible {
   .rb-delivery-card {
     padding: 19px;
     flex-wrap: wrap;
+    align-items: flex-start;
     gap: 13px;
   }
 
@@ -1694,9 +1873,9 @@ input:focus-visible {
 
   .rb-delivery-price {
     flex-basis: 100%;
+    padding: 12px 0 0;
     border-left: none;
     border-top: 1px solid var(--gold-light);
-    padding: 12px 0 0;
   }
 
   .rb-services {
@@ -1706,8 +1885,8 @@ input:focus-visible {
   }
 
   .rb-service-item {
-    gap: 8px;
     padding: 7px 2px;
+    gap: 8px;
   }
 
   .rb-service-item > svg {
@@ -1733,274 +1912,21 @@ input:focus-visible {
 
   .rb-footer-main {
     width: calc(100% - 35px);
+    padding: 35px 0;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 27px 17px;
-    padding: 35px 0;
   }
 
   .rb-footer-brand {
     grid-column: 1 / -1;
   }
 
+  .rb-footer-brand .rb-logo {
+    width: 150px;
+  }
+
   .rb-footer-contact {
     grid-column: 1 / -1;
-  }
-
-  .rb-footer-bottom {
-    padding: 13px 17px;
-    flex-direction: column;
-    text-align: center;
-    gap: 5px;
-  }
-}
-
-/* VERY SMALL MOBILE */
-
-@media (max-width: 360px) {
-  .rb-hero-content h1 {
-    font-size: 42px;
-  }
-
-  .rb-category-image {
-    height: 115px;
-  }
-
-  .rb-product-info {
-    padding-left: 6px;
-    padding-right: 6px;
-  }
-
-  .rb-product-bottom strong {
-    font-size: 9px;
-  }
-}
-
-/* ACCESSIBILITY */
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
-}
-
-
-
-
-/* =========================================
-   ROYAL BAZAR - FINAL RESPONSIVE IMPROVEMENTS
-========================================= */
-
-/* TABLET AND SMALL LAPTOP */
-@media (min-width: 851px) and (max-width: 1100px) {
-  .rb-header-inner {
-    width: calc(100% - 32px);
-    gap: 8px;
-  }
-
-  .rb-logo {
-    width: 115px;
-    min-width: 110px;
-  }
-
-  .rb-navigation {
-    gap: 0;
-  }
-
-  .rb-nav-link {
-    padding: 8px 6px;
-    font-size: 9px;
-  }
-
-  .rb-search {
-    width: 145px;
-    min-width: 125px;
-  }
-
-  .rb-header-actions {
-    gap: 10px;
-  }
-
-  .rb-hero-inner,
-  .rb-section {
-    width: calc(100% - 40px);
-  }
-
-  .rb-hero-inner {
-    gap: 12px;
-  }
-
-  .rb-hero-visual {
-    min-width: 0;
-  }
-
-  .rb-hero-decoration {
-    width: 280px;
-    height: 280px;
-  }
-}
-
-/* TABLET */
-@media (min-width: 581px) and (max-width: 850px) {
-  .rb-header-inner {
-    width: calc(100% - 32px);
-  }
-
-  .rb-hero-inner {
-    width: calc(100% - 36px);
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-
-  .rb-hero-content h1 {
-    font-size: clamp(39px, 6vw, 52px);
-  }
-
-  .rb-hero-visual {
-    min-width: 0;
-  }
-
-  .rb-hero-decoration {
-    width: 260px;
-    height: 260px;
-  }
-
-  .rb-category-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .rb-products-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .rb-collection-card {
-    padding: 19px;
-  }
-
-  .rb-delivery-card {
-    gap: 14px;
-    padding: 20px;
-  }
-
-  .rb-delivery-price {
-    min-width: 135px;
-    padding-left: 14px;
-  }
-
-  .rb-footer-main {
-    width: calc(100% - 40px);
-  }
-}
-
-/* SMALL TABLET AND LARGE MOBILE */
-@media (min-width: 581px) and (max-width: 700px) {
-  .rb-hero-inner {
-    grid-template-columns: 1fr;
-    padding-top: 35px;
-  }
-
-  .rb-hero-content {
-    text-align: center;
-  }
-
-  .rb-hero-features {
-    justify-content: center;
-  }
-
-  .rb-hero-visual {
-    min-height: 285px;
-    width: min(100%, 440px);
-    margin: 0 auto;
-  }
-
-  .rb-hero-caption {
-    right: 5px;
-  }
-}
-
-/* MOBILE HEADER AND LAYOUT */
-@media (max-width: 580px) {
-  .rb-header {
-    position: sticky;
-    top: 0;
-  }
-
-  .rb-header-inner {
-    min-height: 72px;
-    padding: 8px 0;
-    row-gap: 8px;
-  }
-
-  .rb-navigation {
-    z-index: 120;
-    max-height: calc(100vh - 125px);
-    overflow-y: auto;
-  }
-
-  .rb-mobile-menu-button {
-    width: 32px;
-    height: 36px;
-    flex-shrink: 0;
-  }
-
-  .rb-search {
-    flex-basis: 100%;
-    height: 39px;
-  }
-
-  .rb-search input {
-    font-size: 12px;
-  }
-
-  .rb-header-actions {
-    flex-shrink: 0;
-  }
-
-  .rb-hero-content {
-    text-align: left;
-  }
-
-  .rb-hero-content h1 {
-    font-size: clamp(42px, 11vw, 49px);
-  }
-
-  .rb-hero-visual {
-    width: 100%;
-  }
-
-  .rb-category-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .rb-products-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .rb-product-card {
-    min-width: 0;
-  }
-
-  .rb-product-info h3 {
-    overflow-wrap: anywhere;
-  }
-
-  .rb-product-description {
-    overflow-wrap: anywhere;
-  }
-
-  .rb-collection-card {
-    min-width: 0;
-  }
-
-  .rb-collection-card > div {
-    max-width: 68%;
-  }
-
-  .rb-delivery-card {
-    align-items: flex-start;
   }
 
   .rb-footer-column {
@@ -2011,9 +1937,19 @@ input:focus-visible {
   .rb-footer-column > p {
     overflow-wrap: anywhere;
   }
+
+  .rb-footer-bottom {
+    padding: 13px 17px;
+    flex-direction: column;
+    text-align: center;
+    gap: 5px;
+  }
 }
 
-/* EXTRA SMALL MOBILE */
+/* =========================================
+   EXTRA SMALL MOBILE
+========================================= */
+
 @media (max-width: 380px) {
   .rb-header-inner {
     width: calc(100% - 18px);
@@ -2021,8 +1957,14 @@ input:focus-visible {
   }
 
   .rb-logo {
-    width: 108px;
-    min-width: 100px;
+    width: 125px;
+    min-width: 115px;
+    flex-basis: 125px;
+  }
+
+  .rb-logo-curved {
+    font-size: 13px;
+    letter-spacing: 1.5px;
   }
 
   .rb-header-actions {
@@ -2053,6 +1995,15 @@ input:focus-visible {
     width: calc(100% - 22px);
   }
 
+  .rb-category-image {
+    height: 115px;
+  }
+
+  .rb-product-info {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
   .rb-product-info h3 {
     font-size: 10px;
   }
@@ -2074,22 +2025,25 @@ input:focus-visible {
   }
 }
 
-/* TOUCH DEVICES */
+/* =========================================
+   TOUCH DEVICES
+========================================= */
+
 @media (hover: none) {
   .rb-category-arrow {
     opacity: 1;
   }
 
-  .rb-product-card:hover {
-    transform: none;
-  }
-
+  .rb-product-card:hover,
   .rb-primary-button:hover {
     transform: none;
   }
 }
 
-/* PREVENT OVERFLOW */
+/* =========================================
+   PREVENT OVERFLOW
+========================================= */
+
 .royal-bazar,
 .rb-header,
 .rb-hero,
@@ -2105,206 +2059,16 @@ input:focus-visible {
   min-width: 0;
 }
 
-
-
 /* =========================================
-   ROYAL BAZAR - LOGO SIZE & ALIGNMENT FIX
+   ACCESSIBILITY
 ========================================= */
 
-/* Logo alignment */
-.rb-logo {
-  width: 178px;
-  min-width: 150px;
-  flex-shrink: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  line-height: 1;
-}
-
-.rb-logo-svg {
-  width: 100%;
-  height: auto;
-  max-height: 76px;
-  display: block;
-  overflow: visible;
-}
-
-/* RB initials */
-.rb-logo-initials {
-  font-size: 80px;
-  font-weight: 800;
-  letter-spacing: -10px;
-}
-
-/* ROYAL BAZAR name */
-.rb-logo-curved {
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: 2.3px;
-}
-
-/* Footer logo */
-.rb-footer-brand .rb-logo {
-  width: 165px;
-}
-
-/* Tablet */
-@media (max-width: 850px) {
-  .rb-logo {
-    width: 150px;
-    min-width: 135px;
-  }
-
-  .rb-logo-svg {
-    max-height: 68px;
-  }
-
-  .rb-logo-curved {
-    font-size: 16px;
-  }
-}
-
-/* Mobile */
-@media (max-width: 580px) {
-  .rb-logo {
-    width: 138px;
-    min-width: 125px;
-  }
-
-  .rb-logo-svg {
-    max-height: 63px;
-  }
-
-  .rb-logo-initials {
-    font-size: 76px;
-  }
-
-  .rb-logo-curved {
-    font-size: 15px;
-    letter-spacing: 2px;
-  }
-
-  .rb-footer-brand .rb-logo {
-    width: 150px;
-  }
-}
-
-/* Extra small mobile */
-@media (max-width: 380px) {
-  .rb-logo {
-    width: 125px;
-    min-width: 115px;
-  }
-
-  .rb-logo-curved {
-    font-size: 14px;
-    letter-spacing: 1.8px;
-  }
-}
-
-
-/* =========================================
-   ROYAL BAZAR - PROFESSIONAL HEADER ALIGNMENT
-========================================= */
-
-/* Desktop header */
-.rb-header-inner {
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 24px;
-}
-
-/* Logo at far left */
-.rb-logo {
-  width: 175px;
-  min-width: 175px;
-  flex: 0 0 175px;
-  margin: 0 auto 0 0;
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-}
-
-.rb-logo-svg {
-  width: 100%;
-  height: auto;
-  max-height: 76px;
-  display: block;
-}
-
-/* Brand name */
-.rb-logo-curved {
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: 2.3px;
-}
-
-/* RB initials */
-.rb-logo-initials {
-  font-size: 80px;
-  font-weight: 800;
-}
-
-/* Navigation in center */
-.rb-navigation {
-  flex: 1 1 auto;
-  justify-content: center;
-}
-
-/* Tablet */
-@media (min-width: 851px) and (max-width: 1100px) {
-  .rb-header-inner {
-    gap: 12px;
-  }
-
-  .rb-logo {
-    width: 135px;
-    min-width: 135px;
-    flex-basis: 135px;
-  }
-
-  .rb-logo-curved {
-    font-size: 14px;
-    letter-spacing: 1.5px;
-  }
-}
-
-/* Mobile and tablet header */
-@media (max-width: 850px) {
-  .rb-header-inner {
-    justify-content: flex-start;
-    gap: 10px;
-  }
-
-  .rb-logo {
-    width: 145px;
-    min-width: 145px;
-    flex-basis: 145px;
-    margin-right: auto;
-  }
-
-  .rb-logo-curved {
-    font-size: 15px;
-    letter-spacing: 1.8px;
-  }
-
-  .rb-header-actions {
-    margin-left: 0;
-  }
-}
-
-/* Small mobile */
-@media (max-width: 380px) {
-  .rb-logo {
-    width: 125px;
-    min-width: 125px;
-    flex-basis: 125px;
-  }
-
-  .rb-logo-curved {
-    font-size: 13px;
-    letter-spacing: 1.5px;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }
