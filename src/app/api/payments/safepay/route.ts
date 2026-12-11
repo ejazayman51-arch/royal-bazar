@@ -3,7 +3,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { Safepay } from "@sfpy/node-sdk";
 import { createClient } from "@/lib/supabase/server";
 
-
 type CheckoutItem = {
   id: string;
   quantity: number;
@@ -49,8 +48,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Keep the actual runtime environment value.
-    // Use the SDK constructor type for TypeScript compatibility.
     const environment = (
       host.includes("sandbox") ? "sandbox" : "production"
     ) as ConstructorParameters<typeof Safepay>[0]["environment"];
@@ -100,14 +97,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const fullName = getText(
-      customer.full_name || customer.name
-    );
-
-    const phone = getText(
-      customer.phone || customer.phone_number
-    );
-
+    const fullName = getText(customer.full_name || customer.name);
+    const phone = getText(customer.phone || customer.phone_number);
     const address = getText(customer.address);
     const city = getText(customer.city);
 
@@ -182,12 +173,12 @@ export async function POST(request: NextRequest) {
       webhookSecret,
     });
 
-    // Amount is in paisa.
-    const amountInPaisa = Math.round(orderTotal * 100);
+    // Send the PKR amount in rupees for this SDK endpoint.
+    // Do not multiply by 100 here.
+    const paymentAmount = Math.round(orderTotal * 100) / 100;
 
-    // Create Safepay payment.
     const paymentResponse = await safepay.payments.create({
-      amount: amountInPaisa,
+      amount: paymentAmount,
       currency: "PKR",
     });
 
