@@ -131,6 +131,11 @@ const spellingCorrections: Record<string, string> = {
   btaiye: "bataye",
   khareed: "kharid",
   kharidna: "kharid",
+
+  rings: "ring",
+  ringz: "ring",
+  jewellry: "jewelry",
+  jewellery: "jewelry",
 };
 
 function normalize(value: string): string {
@@ -150,12 +155,89 @@ function normalize(value: string): string {
 }
 
 /* -----------------------------------------
-   ANALYTICS
+   PRODUCT NAME NORMALIZATION
 ------------------------------------------ */
 
-// Personal order requests are deliberately not logged.
-// Email addresses, phone numbers and order references are
-// not stored in chatbot analytics.
+function getProductNameVariants(value: string): string[] {
+  const normalized = normalize(value);
+
+  if (!normalized) return [];
+
+  const variants = new Set<string>([normalized]);
+
+  const singularPlural: Record<string, string> = {
+    rings: "ring",
+    watches: "watch",
+    shoes: "shoe",
+    sneakers: "sneaker",
+    wallets: "wallet",
+    bags: "bag",
+    backpacks: "backpack",
+    shirts: "shirt",
+    belts: "belt",
+    bracelets: "bracelet",
+    accessories: "accessory",
+    products: "product",
+  };
+
+  const pluralSingular: Record<string, string> = {
+    ring: "rings",
+    watch: "watches",
+    shoe: "shoes",
+    sneaker: "sneakers",
+    wallet: "wallets",
+    bag: "bags",
+    backpack: "backpacks",
+    shirt: "shirts",
+    belt: "belts",
+    bracelet: "bracelets",
+    accessory: "accessories",
+    product: "products",
+  };
+
+  const tokens = words(normalized);
+
+  for (const token of tokens) {
+    if (singularPlural[token]) {
+      variants.add(normalized.replace(token, singularPlural[token]));
+    }
+
+    if (pluralSingular[token]) {
+      variants.add(normalized.replace(token, pluralSingular[token]));
+    }
+  }
+
+  return [...variants];
+}
+
+function productNameMatchesQuestion(
+  productName: string,
+  question: string
+): boolean {
+  const productVariants = getProductNameVariants(productName);
+  const questionVariants = getProductNameVariants(question);
+
+  return productVariants.some((productVariant) =>
+    questionVariants.some((questionVariant) => {
+      const questionTokens = words(questionVariant);
+      const productTokens = words(productVariant);
+
+      if (productTokens.length === 0) return false;
+
+      if (questionVariant === productVariant) return true;
+
+      return (
+        productTokens.every((token) =>
+          questionTokens.includes(token)
+        ) && questionTokens.length >= productTokens.length
+      );
+    })
+  );
+}
+
+/* -----------------------------------------
+   ANALYTICS
+------------------------------------------ */
 
 function sanitizeAnalyticsQuestion(value: string): string | null {
   let question = value.trim().slice(0, 500);
@@ -208,7 +290,6 @@ async function logChatQuery(params: {
       console.error("[Chatbot Analytics] Could not save query:", error.message);
     }
   } catch (error) {
-    // Analytics must never interrupt a customer's chatbot response.
     console.error("[Chatbot Analytics] Logging error:", error);
   }
 }
@@ -261,7 +342,7 @@ function getKnowledgeMatchScore(
     "in", "on", "and", "please", "can", "you", "do",
     "does", "what", "how", "much", "your", "royal",
     "bazar", "hai", "hain", "ka", "ki", "ke", "kya",
-    "mujhe", "batao", "bataye", "please",
+    "mujhe", "batao", "bataye",
   ]);
 
   const userWords = new Set(
@@ -280,9 +361,7 @@ function getKnowledgeMatchScore(
     if (savedWords.has(word)) common++;
   }
 
-  const score = common / Math.max(userWords.size, savedWords.size);
-
-  return score;
+  return common / Math.max(userWords.size, savedWords.size);
 }
 
 async function getKnowledgeReply(
@@ -318,10 +397,7 @@ async function getKnowledgeReply(
       }
     }
 
-    // Conservative threshold: avoid returning unrelated FAQ answers.
-    if (!bestMatch || bestScore < 0.65) {
-      return null;
-    }
+    if (!bestMatch || bestScore < 0.65) return null;
 
     return bestMatch.answer;
   } catch (error) {
@@ -349,6 +425,10 @@ const categoryKeywords: Record<string, string[]> = {
     "accessory", "accessories", "belt",
     "sunglasses", "bracelet",
   ],
+  jewelry: [
+    "jewelry", "jewellery", "jewel",
+    "ring", "rings", "anguthi", "angothi",
+  ],
   "men's fashion": [
     "shirt", "shirts", "clothes", "kapray",
     "fashion", "clothing",
@@ -372,6 +452,8 @@ const productWords = [
   "maujood", "jootay", "joote", "kapray",
   "kharid", "khareed", "samaan", "chahiye",
   "tafseel", "maloomat", "quantity",
+  "ring", "rings", "jewelry", "jewellery",
+  "anguthi", "angothi",
 ];
 
 function getCategory(text: string): string | null {
@@ -385,6 +467,97 @@ function getCategory(text: string): string | null {
 
   return null;
 }
+
+/* -----------------------------------------
+   AVAILABLE CATEGORY REQUEST
+------------------------------------------ */
+
+// Detect category-list questions separately from product-list questions.
+
+function isAvailableCategoriesRequest(text: string): boolean {
+  const asksForCategories = hasAny(text, [
+    "available categories",
+    "show categories",
+    "show me categories",
+    "list categories",
+    "category list",
+    "categories available",
+    "which categories",
+    "what categories",
+    "kon si categories",
+    "konsi categories",
+    "available category",
+    "categories dikhao",
+    "category dikhao",
+    "category batao",
+    "categories batao",
+    "all categories",
+    "all available categories",
+  ]);
+
+  return asksForCategories;
+}
+
+/* -----------------------------------------
+   LIVE CATEGORY SUGGESTIONS
+------------------------------------------ */
+
+const categoryLabels: Record<string, string> = {
+  shoes: "Shoes",
+  watches: "Watches",
+  wallets: "Wallets",
+  bags: "Bags",
+  accessories: "Accessories",
+  jewelry: "Jewelry",
+  "men's fashion": "Men's Fashion",
+};
+
+function getAvailableCategories(products: Product[]): string[] {
+  const available: string[] = [];
+
+  for (const category of Object.keys(categoryKeywords)) {
+    const hasProducts = products.some((product) =>
+      productMatchesCategory(product, category)
+    );
+
+    if (hasProducts) {
+      available.push(categoryLabels[category] || category);
+    }
+  }
+
+  return available;
+}
+
+function getCategorySuggestionText(products: Product[]): string {
+  const categories = getAvailableCategories(products);
+
+  if (categories.length === 0) {
+    return "Aap kisi specific product ka naam likh kar search kar sakte hain.";
+  }
+
+  return `Available categories: ${categories.join(", ")}.`;
+}
+
+function getAvailableCategoriesReply(products: Product[]): string {
+  const categories = getAvailableCategories(products);
+
+  if (categories.length === 0) {
+    return (
+      "Maazrat, is waqt catalog mein koi active product category available nahi hai.\n\n" +
+      "Please kuch dair baad dobara try karein."
+    );
+  }
+
+  return (
+    "Royal Bazar mein is waqt ye product categories available hain:\n\n" +
+    categories.map((category) => `• ${category}`).join("\n") +
+    "\n\nAap kisi bhi category ka naam likhein, main us category ke active products, prices aur stock check karke dikha dunga. 😊"
+  );
+}
+
+/* -----------------------------------------
+   BUDGET
+------------------------------------------ */
 
 function getBudget(text: string): BudgetFilter | null {
   const patterns = [
@@ -798,7 +971,6 @@ async function getCustomerOrderReply(
 ------------------------------------------ */
 
 function getFaqReply(text: string): string | null {
-  // Never promise guaranteed next-day delivery.
   if (
     hasAny(text, [
       "tomorrow delivery", "delivery tomorrow",
@@ -1084,7 +1256,8 @@ function getConversationContext(
         getShoppingNavigationReply(previousText) ||
         isOrderAssistanceRequest(previousText) ||
         isGreeting(previousText) ||
-        isGoodbye(previousText)
+        isGoodbye(previousText) ||
+        isAvailableCategoriesRequest(previousText)
       ) {
         context.category = null;
         context.budget = null;
@@ -1202,6 +1375,15 @@ function productMatchesCategory(
         )
       );
 
+    case "jewelry":
+      return (
+        productCategory.includes("jewel") ||
+        productCategory.includes("jewelry") ||
+        productCategory.includes("jewellery") ||
+        productName.includes("ring") ||
+        productName.includes("jewel")
+      );
+
     case "men's fashion":
       return (
         productCategory.includes("men") ||
@@ -1219,16 +1401,9 @@ function getNamedProductMatches(
   products: Product[],
   text: string
 ): Product[] | null {
-  const normalizedText = normalize(text);
-
-  const exactMatches = products.filter((product) => {
-    const productName = normalize(product.name);
-
-    return (
-      productName.length > 0 &&
-      normalizedText.includes(productName)
-    );
-  });
+  const exactMatches = products.filter((product) =>
+    productNameMatchesQuestion(product.name, text)
+  );
 
   return exactMatches.length > 0 ? exactMatches : null;
 }
@@ -1291,8 +1466,11 @@ function getRecommendationOrder(products: Product[]): Product[] {
 
 function getContextualSuggestion(
   category: string | null,
-  budget: BudgetFilter | null
+  budget: BudgetFilter | null,
+  products: Product[]
 ): string {
+  const availableCategories = getAvailableCategories(products);
+
   if (category && budget) {
     return (
       `\n\nAap chahein to isi ${category} category mein doosra budget bhi try kar sakte hain, ya kisi product ka stock aur description pooch sakte hain.`
@@ -1307,7 +1485,7 @@ function getContextualSuggestion(
 
   if (budget) {
     return (
-      "\n\nAap chahein to is budget mein kisi specific category ke products dekh sakte hain, jaise Shoes, Watches, Wallets ya Accessories."
+      `\n\nAap is budget mein available categories bhi explore kar sakte hain: ${availableCategories.length ? availableCategories.join(", ") : "koi matching category abhi available nahi hai"}.`
     );
   }
 
@@ -1390,36 +1568,50 @@ function getProductReply(
 
   if (matches.length === 0) {
     if (excludeShownProducts && allMatches.length > 0) {
+      const filterDescription = [
+        category ? `${category} category` : null,
+        budget
+          ? `${budget.inclusive ? "up to" : "under"} ${formatPrice(budget.amount)}`
+          : null,
+      ]
+        .filter(Boolean)
+        .join(" aur ");
+
       return (
-        "Aap is search ke tamam matching products pehle hi dekh chuke hain.\n\n" +
-        "Aap doosra budget ya category try kar sakte hain."
+        `Aap ${filterDescription || "is search"} ke tamam matching active products pehle hi dekh chuke hain. 😊\n\n` +
+        "Is filter mein abhi aur products available nahi hain.\n\n" +
+        getCategorySuggestionText(products) +
+        "\n\nAap doosra budget ya in available categories mein se koi category try kar sakte hain."
       );
     }
 
     if (category && budget !== null) {
       return (
         `Mujhe ${category} category mein ${budget.inclusive ? "up to" : "under"} ${formatPrice(budget.amount)} koi matching active product nahi mila.\n\n` +
-        "Aap budget change karke ya doosri category try kar sakte hain."
+        "Aap budget change karke ya doosri available category try kar sakte hain.\n\n" +
+        getCategorySuggestionText(products)
       );
     }
 
     if (category) {
       return (
         `Mujhe ${category} category mein koi matching active product nahi mila.\n\n` +
-        "Aap Shoes, Watches, Wallets ya Accessories try kar sakte hain."
+        getCategorySuggestionText(products)
       );
     }
 
     if (budget !== null) {
       return (
         `Mujhe ${budget.inclusive ? "up to" : "under"} ${formatPrice(budget.amount)} koi matching active product nahi mila.\n\n` +
-        "Aap apna budget change karke try kar sakte hain."
+        "Aap apna budget change karke try kar sakte hain.\n\n" +
+        getCategorySuggestionText(products)
       );
     }
 
     return (
       "Mujhe aapki request ke mutabiq koi matching active product nahi mila.\n\n" +
-      "Please product ka naam ya category thori aur detail se batayein."
+      "Please product ka naam ya category thori aur detail se batayein.\n\n" +
+      getCategorySuggestionText(products)
     );
   }
 
@@ -1494,7 +1686,7 @@ function getProductReply(
     reply += `\n\nWishlist: ${getWishlistUrl()}`;
   }
 
-  reply += getContextualSuggestion(category, budget);
+  reply += getContextualSuggestion(category, budget, products);
 
   return reply;
 }
@@ -1558,21 +1750,18 @@ export async function POST(request: Request) {
 
     const text = normalize(message);
 
-    // Greetings are not included in query analytics.
     if (isGreeting(text)) {
       return NextResponse.json({
         reply: getGreetingReply(text),
       });
     }
 
-    // Goodbyes are not included in query analytics.
     if (isGoodbye(text)) {
       return NextResponse.json({
         reply: getGoodbyeReply(),
       });
     }
 
-    // Public order status explanations.
     const statusHelp = getOrderStatusHelpReply(text);
 
     if (statusHelp) {
@@ -1583,14 +1772,12 @@ export async function POST(request: Request) {
       );
     }
 
-    // Private order requests are deliberately excluded from analytics.
     if (isOrderAssistanceRequest(text)) {
       const reply = await getCustomerOrderReply(message, text);
 
       return NextResponse.json({ reply });
     }
 
-    // Shopping navigation.
     const navigationReply = getShoppingNavigationReply(text);
 
     if (navigationReply) {
@@ -1601,15 +1788,13 @@ export async function POST(request: Request) {
       );
     }
 
-    // Do not let custom knowledge override product-related requests.
     const possibleProductQuestion =
       getCategory(text) !== null ||
       getBudget(text) !== null ||
       hasAny(text, productWords) ||
-      isShowMoreMessage(text);
+      isShowMoreMessage(text) ||
+      isAvailableCategoriesRequest(text);
 
-    // Admin-managed FAQ knowledge is checked before built-in FAQs.
-    // Only non-product, non-order questions reach this lookup.
     if (!possibleProductQuestion) {
       const knowledgeReply = await getKnowledgeReply(text);
 
@@ -1622,7 +1807,6 @@ export async function POST(request: Request) {
       }
     }
 
-    // Built-in store FAQs.
     const faqReply = getFaqReply(text);
 
     if (faqReply) {
@@ -1633,10 +1817,9 @@ export async function POST(request: Request) {
       );
     }
 
-    // Understand references such as "iski price".
     if (isAmbiguousProductQuestion(text)) {
       const reply =
-        "Aap kis product ki price maloom karna chahte hain? 😊\n\nPlease product ka naam likhein, jaise shirt, sneakers, watch ya wallet. Main catalog se uski actual price check karunga.";
+        "Aap kis product ki price maloom karna chahte hain? 😊\n\nPlease product ka naam likhein, jaise shirt, sneakers, ring, watch ya wallet. Main catalog se uski actual price check karunga.";
 
       return replyWithAnalytics(
         reply,
@@ -1654,6 +1837,7 @@ export async function POST(request: Request) {
     const currentBudget = getBudget(text);
     const showMore = isShowMoreMessage(text);
     const followUp = isFollowUpMessage(text);
+    const categoriesRequest = isAvailableCategoriesRequest(text);
 
     const category =
       currentCategory ||
@@ -1680,7 +1864,7 @@ export async function POST(request: Request) {
 
     if (showMore && !category && budget === null) {
       const reply =
-        "Aap kis category ke aur products dekhna chahte hain? 😊\n\nShoes, Watches, Wallets, Bags ya Men's Fashion mein se koi category bata dein.";
+        "Aap kis category ke aur products dekhna chahte hain? 😊\n\nAap kisi available category ya specific product ka naam likh dein. Main actual catalog check karunga.";
 
       return replyWithAnalytics(
         reply,
@@ -1691,6 +1875,7 @@ export async function POST(request: Request) {
     }
 
     const needsProducts =
+      categoriesRequest ||
       category !== null ||
       currentBudget !== null ||
       budget !== null ||
@@ -1708,7 +1893,6 @@ export async function POST(request: Request) {
 
     const supabase = await createSupabaseServerClient();
 
-    // Fetch fresh active products from Supabase.
     const { data, error } = await supabase
       .from("products")
       .select(
@@ -1733,6 +1917,21 @@ export async function POST(request: Request) {
 
     const products = (data || []) as Product[];
 
+    // NEW: Category-list requests return actual active categories only.
+    if (categoriesRequest) {
+      const reply = getAvailableCategoriesReply(products);
+
+      return replyWithAnalytics(
+        reply,
+        message,
+        "available_categories",
+        {
+          matchedProducts: [],
+          wasAnswered: products.length > 0,
+        }
+      );
+    }
+
     const reply = getProductReply(
       products,
       text,
@@ -1742,7 +1941,6 @@ export async function POST(request: Request) {
       excludeShownProducts
     );
 
-    // Save product search analytics with matching product names.
     const namedMatches = getNamedProductMatches(products, text);
 
     const matchedProducts = (
@@ -1770,8 +1968,9 @@ export async function POST(request: Request) {
 
     const hasProductResults =
       matchedProducts.length > 0 &&
-      !reply.toLowerCase().includes("koi matching active product nahi mila") &&
-      !reply.toLowerCase().includes("koi matching active product nahi mila");
+      !reply.toLowerCase().includes(
+        "koi matching active product nahi mila"
+      );
 
     return replyWithAnalytics(
       reply,

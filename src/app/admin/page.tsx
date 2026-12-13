@@ -6,6 +6,7 @@ import Link from "next/link";
 import "./admin.css";
 
 import {
+  Bot,
   LayoutDashboard,
   Package,
   ShoppingCart,
@@ -55,6 +56,11 @@ const menuItems = [
   { label: "Products", icon: Package, href: "/admin/products" },
   { label: "Orders", icon: ShoppingCart, href: "/admin/orders" },
   { label: "Customers", icon: Users, href: "/admin/customers" },
+  {
+    label: "Chatbot",
+    icon: Bot,
+    href: "/admin/chatbot",
+  },
   {
     label: "Analytics",
     icon: ChartNoAxesCombined,
