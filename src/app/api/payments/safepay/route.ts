@@ -26,7 +26,23 @@ function getText(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export async function POST(request: NextRequest) {
+/*
+  TEMPORARY PAYMENT CONTROL
+
+  false = Safepay disabled
+  true  = Safepay enabled
+
+  Keep false while Royal Bazar accepts COD only.
+*/
+
+const SAFEPAY_ENABLED = false;
+
+/*
+  Existing Safepay checkout implementation is preserved
+  so it can be restored when online payments are enabled.
+*/
+
+async function createSafepayCheckout(request: NextRequest) {
   let supabase: Awaited<ReturnType<typeof createClient>> | null = null;
   let createdOrderId: string | number | null = null;
 
@@ -133,7 +149,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Create order through secure Supabase RPC.
     const { data: order, error: orderError } =
       await supabase.rpc("place_online_order", {
         p_customer: {
@@ -173,8 +188,6 @@ export async function POST(request: NextRequest) {
       webhookSecret,
     });
 
-    // Send the PKR amount in rupees for this SDK endpoint.
-    // Do not multiply by 100 here.
     const paymentAmount = Math.round(orderTotal * 100) / 100;
 
     const paymentResponse = await safepay.payments.create({
@@ -188,7 +201,6 @@ export async function POST(request: NextRequest) {
       throw new Error("Safepay did not return a payment token.");
     }
 
-    // Generate hosted checkout URL.
     const checkoutUrl = safepay.checkout.create({
       token: tracker,
       orderId: String(order.order_number || order.id),
@@ -206,7 +218,6 @@ export async function POST(request: NextRequest) {
       throw new Error("Safepay did not return a valid checkout URL.");
     }
 
-    // Attach tracker to customer's order.
     const { error: trackerError } = await supabase.rpc(
       "attach_safepay_tracker",
       {
@@ -228,7 +239,6 @@ export async function POST(request: NextRequest) {
       orderNumber: order.order_number,
     });
   } catch (error) {
-    // Cancel pending order and restore stock through database trigger.
     if (supabase && createdOrderId !== null) {
       const { error: cancelError } = await supabase.rpc(
         "cancel_pending_safepay_order",
@@ -257,4 +267,25 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
+}
+
+/*
+  Public API entry point.
+  Safepay is blocked before authentication, request parsing,
+  order creation, or payment session creation.
+*/
+
+export async function POST(request: NextRequest) {
+  if (!SAFEPAY_ENABLED) {
+    return NextResponse.json(
+      {
+        success: false,
+        error:
+          "Online payments are temporarily unavailable. Please select Cash on Delivery.",
+      },
+      { status: 503 }
+    );
+  }
+
+  return createSafepayCheckout(request);
 }

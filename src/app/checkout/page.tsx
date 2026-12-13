@@ -20,7 +20,6 @@ import {
   ShoppingBag,
   Truck,
   LoaderCircle,
-  CreditCard,
 } from "lucide-react";
 
 import { createClient } from "../../lib/supabase/client";
@@ -30,8 +29,6 @@ const DELIVERY_CHARGE = 250;
 const CART_STORAGE_KEY = "royalBazarCart";
 const ORDER_STORAGE_KEY = "royalBazarLastOrder";
 const MAX_QUANTITY = 10;
-
-type PaymentMethod = "cod" | "safepay";
 
 type CartItem = {
   id: number;
@@ -118,11 +115,11 @@ function normalizeCartItem(item: unknown): CartItem | null {
   const quantity = Number(value.quantity);
 
   if (
-    !Number.isInteger(id) ||
+    !Number.isSafeInteger(id) ||
     id <= 0 ||
     !Number.isFinite(price) ||
     price < 0 ||
-    !Number.isInteger(quantity) ||
+    !Number.isSafeInteger(quantity) ||
     quantity <= 0
   ) {
     return null;
@@ -155,9 +152,6 @@ export default function CheckoutPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [authChecking, setAuthChecking] = useState(true);
   const [verifiedEmail, setVerifiedEmail] = useState("");
-
-  const [paymentMethod, setPaymentMethod] =
-    useState<PaymentMethod>("cod");
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -296,7 +290,6 @@ export default function CheckoutPage() {
   ) {
     const { name, value } = event.target;
 
-    // Email is controlled by the verified Supabase account.
     if (name === "email") return;
 
     setFormData((previous) => ({
@@ -422,25 +415,24 @@ export default function CheckoutPage() {
   function saveOrderDetails(
     savedOrder: PlacedOrder,
     verifiedItems: CartItem[],
-    method: string,
     accountEmail: string
   ) {
     const orderDetails = {
       orderNumber: savedOrder.order_number,
       customer: {
-        fullName: formData.fullName,
+        fullName: formData.fullName.trim(),
         email: accountEmail,
-        phone: formData.phone,
-        address: formData.address,
-        city: formData.city,
-        postalCode: formData.postalCode,
-        notes: formData.notes,
+        phone: formData.phone.trim(),
+        address: formData.address.trim(),
+        city: formData.city.trim(),
+        postalCode: formData.postalCode.trim(),
+        notes: formData.notes.trim(),
       },
       items: verifiedItems,
       subtotal: Number(savedOrder.subtotal),
       delivery: Number(savedOrder.delivery_charge),
       total: Number(savedOrder.total),
-      paymentMethod: method,
+      paymentMethod: "Cash on Delivery",
       status: "Pending",
       createdAt: new Date().toISOString(),
     };
@@ -463,7 +455,7 @@ export default function CheckoutPage() {
     setCartItems([]);
   }
 
-  /* PLACE ORDER */
+  /* PLACE CASH ON DELIVERY ORDER */
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -519,46 +511,7 @@ export default function CheckoutPage() {
 
       const verifiedItems = await verifyCartBeforeOrder();
 
-      /* SAFEPAY ONLINE PAYMENT */
-
-      if (paymentMethod === "safepay") {
-        const response = await fetch("/api/payments/safepay", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            customer: {
-              full_name: formData.fullName.trim(),
-              email: accountEmail,
-              phone: formData.phone.trim(),
-              address: formData.address.trim(),
-              city: formData.city.trim(),
-              postal_code: formData.postalCode.trim(),
-              notes: formData.notes.trim(),
-            },
-            items: verifiedItems.map((item) => ({
-              id: String(item.id),
-              quantity: item.quantity,
-              price: item.price,
-              size: item.size || null,
-            })),
-          }),
-        });
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success || !result.checkoutUrl) {
-          throw new Error(
-            result.error || "Unable to start Safepay payment."
-          );
-        }
-
-        window.location.assign(result.checkoutUrl);
-        return;
-      }
-
-      /* CASH ON DELIVERY */
+      /* CASH ON DELIVERY ONLY */
 
       const { data, error: orderError } = await supabase.rpc(
         "place_order",
@@ -605,7 +558,6 @@ export default function CheckoutPage() {
       saveOrderDetails(
         savedOrder,
         verifiedItems,
-        "Cash on Delivery",
         accountEmail
       );
 
@@ -742,7 +694,6 @@ export default function CheckoutPage() {
             onSubmit={handleSubmit}
           >
             <div className="checkout-form-column">
-
               {/* CONTACT INFORMATION */}
 
               <section className="checkout-card">
@@ -827,9 +778,7 @@ export default function CheckoutPage() {
 
                   <div>
                     <h2>Delivery Address</h2>
-                    <p>
-                      Where should we deliver your order?
-                    </p>
+                    <p>Where should we deliver your order?</p>
                   </div>
                 </div>
 
@@ -899,7 +848,7 @@ export default function CheckoutPage() {
                 </div>
               </section>
 
-              {/* PAYMENT METHOD */}
+              {/* PAYMENT METHOD — COD ONLY */}
 
               <section className="checkout-card">
                 <div className="checkout-section-heading">
@@ -909,7 +858,7 @@ export default function CheckoutPage() {
 
                   <div>
                     <h2>Payment Method</h2>
-                    <p>Choose how you want to pay.</p>
+                    <p>Currently available payment option.</p>
                   </div>
                 </div>
 
@@ -918,8 +867,8 @@ export default function CheckoutPage() {
                     type="radio"
                     name="payment"
                     value="cod"
-                    checked={paymentMethod === "cod"}
-                    onChange={() => setPaymentMethod("cod")}
+                    checked
+                    readOnly
                   />
 
                   <span className="checkout-payment-radio" />
@@ -934,33 +883,9 @@ export default function CheckoutPage() {
                   <ShoppingBag size={21} />
                 </label>
 
-                <label className="checkout-payment-option">
-                  <input
-                    type="radio"
-                    name="payment"
-                    value="safepay"
-                    checked={paymentMethod === "safepay"}
-                    onChange={() => setPaymentMethod("safepay")}
-                  />
-
-                  <span className="checkout-payment-radio" />
-
-                  <span className="checkout-payment-content">
-                    <strong>Pay Online with Safepay</strong>
-                    <small>
-                      Secure online payment through Safepay.
-                    </small>
-                  </span>
-
-                  <CreditCard size={21} />
-                </label>
-
                 <div className="checkout-payment-note">
                   <ShieldCheck size={17} />
-
-                  {paymentMethod === "cod"
-                    ? "Your payment will be collected at the time of delivery."
-                    : "You will be redirected to Safepay's secure payment page to complete your payment."}
+                  Your payment will be collected at the time of delivery.
                 </div>
               </section>
             </div>
@@ -1000,9 +925,7 @@ export default function CheckoutPage() {
                       </div>
 
                       <strong>
-                        {formatPrice(
-                          item.price * item.quantity
-                        )}
+                        {formatPrice(item.price * item.quantity)}
                       </strong>
                     </div>
                   ))}
@@ -1011,16 +934,12 @@ export default function CheckoutPage() {
                 <div className="checkout-summary-divider" />
 
                 <div className="checkout-total-row">
-                  <span>
-                    Subtotal ({totalItems} items)
-                  </span>
-
+                  <span>Subtotal ({totalItems} items)</span>
                   <strong>{formatPrice(subtotal)}</strong>
                 </div>
 
                 <div className="checkout-total-row">
                   <span>Delivery</span>
-
                   <strong>{formatPrice(delivery)}</strong>
                 </div>
 
@@ -1028,7 +947,6 @@ export default function CheckoutPage() {
 
                 <div className="checkout-grand-total">
                   <span>Total Amount</span>
-
                   <strong>{formatPrice(total)}</strong>
                 </div>
 
@@ -1041,15 +959,11 @@ export default function CheckoutPage() {
                   {isSubmitting ? (
                     <>
                       <LoaderCircle size={18} className="animate-spin" />
-                      {paymentMethod === "safepay"
-                        ? "Connecting to Safepay..."
-                        : "Placing Order..."}
+                      Placing Order...
                     </>
                   ) : (
                     <>
-                      {paymentMethod === "safepay"
-                        ? "Pay with Safepay"
-                        : "Place Order"}
+                      Place Order
 
                       <ArrowLeft
                         size={17}
@@ -1084,9 +998,7 @@ export default function CheckoutPage() {
       {/* FOOTER */}
 
       <footer className="checkout-footer">
-        <p>
-          © 2026 ROYAL BAZAR. All rights reserved.
-        </p>
+        <p>© 2026 ROYAL BAZAR. All rights reserved.</p>
 
         <div>
           <Link href="/privacy-policy">Privacy</Link>

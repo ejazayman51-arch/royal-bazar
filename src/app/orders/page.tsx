@@ -89,8 +89,35 @@ export default function MyOrdersPage() {
     }
   }, [router, supabase]);
 
+  // Initial load, automatic refresh, and refresh on returning to the tab
   useEffect(() => {
     loadOrders();
+
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        loadOrders();
+      }
+    }, 15000);
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        loadOrders();
+      }
+    };
+
+    document.addEventListener(
+      "visibilitychange",
+      handleVisibilityChange
+    );
+
+    return () => {
+      window.clearInterval(interval);
+
+      document.removeEventListener(
+        "visibilitychange",
+        handleVisibilityChange
+      );
+    };
   }, [loadOrders]);
 
   const formatPrice = (amount: number) =>
@@ -106,11 +133,26 @@ export default function MyOrdersPage() {
   const getStatusClass = (status: string) => {
     const value = status?.toLowerCase();
 
-    if (value === "delivered") return "my-order-status delivered";
-    if (value === "shipped") return "my-order-status shipped";
-    if (value === "cancelled") return "my-order-status cancelled";
+    switch (value) {
+      case "confirmed":
+        return "my-order-status confirmed";
 
-    return "my-order-status pending";
+      case "processing":
+        return "my-order-status processing";
+
+      case "shipped":
+        return "my-order-status shipped";
+
+      case "delivered":
+        return "my-order-status delivered";
+
+      case "cancelled":
+        return "my-order-status cancelled";
+
+      case "pending":
+      default:
+        return "my-order-status pending";
+    }
   };
 
   return (

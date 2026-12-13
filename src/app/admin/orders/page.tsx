@@ -238,6 +238,8 @@ export default function AdminOrdersPage() {
         if (refreshedSelectedOrder) {
           setSelectedOrder(refreshedSelectedOrder);
           setUpdatedStatus(refreshedSelectedOrder.status);
+        } else {
+          setSelectedOrder(null);
         }
       }
     } catch (error) {
@@ -303,10 +305,14 @@ export default function AdminOrdersPage() {
     setSuccessMessage("");
   }
 
-  /* SAVE ORDER STATUS TO SUPABASE */
+  /* SAVE ORDER STATUS USING SECURE DATABASE RPC */
 
   async function saveOrderStatus() {
     if (!selectedOrder || saving) return;
+
+    if (updatedStatus === selectedOrder.status) {
+      return;
+    }
 
     setSaving(true);
     setErrorMessage("");
@@ -332,29 +338,65 @@ export default function AdminOrdersPage() {
         throw new Error("You do not have permission to update orders.");
       }
 
-      const { error } = await supabase
-        .from("orders")
-        .update({
-          order_status: updatedStatus,
-        })
-        .eq("id", selectedOrder.databaseId);
+      /*
+        Secure RPC checks:
+        - Admin authorization
+        - Existing order status
+        - Allowed status transition
+        - Inventory restoration state
+        - Safepay payment restrictions
+      */
+
+      const { data, error } = await supabase.rpc(
+        "admin_update_order_status",
+        {
+          p_order_id: selectedOrder.databaseId,
+          p_new_status: updatedStatus,
+          p_expected_status: selectedOrder.status,
+        }
+      );
 
       if (error) {
         throw new Error(error.message);
       }
 
+      /*
+        The RPC returns JSON. Handle an explicit unsuccessful
+        response as an error instead of showing false success.
+      */
+
+      if (
+        data &&
+        typeof data === "object" &&
+        "success" in data &&
+        data.success === false
+      ) {
+        const message =
+          "message" in data && typeof data.message === "string"
+            ? data.message
+            : "The database rejected this status update.";
+
+        throw new Error(message);
+      }
+
+      const savedStatus = updatedStatus;
+      const orderId = selectedOrder.databaseId;
+
       setOrders((previous) =>
         previous.map((order) =>
-          order.databaseId === selectedOrder.databaseId
-            ? { ...order, status: updatedStatus }
+          order.databaseId === orderId
+            ? { ...order, status: savedStatus }
             : order
         )
       );
 
-      setSelectedOrder({
-        ...selectedOrder,
-        status: updatedStatus,
-      });
+      setSelectedOrder((previous) =>
+        previous && previous.databaseId === orderId
+          ? { ...previous, status: savedStatus }
+          : previous
+      );
+
+      setUpdatedStatus(savedStatus);
 
       setSuccessMessage("Order status updated successfully.");
     } catch (error) {
@@ -557,6 +599,7 @@ export default function AdminOrdersPage() {
 
                     <td>
                       <button
+                        type="button"
                         className="orders-view-btn"
                         onClick={() => openOrder(order)}
                         aria-label={`View ${order.id}`}
@@ -578,7 +621,11 @@ export default function AdminOrdersPage() {
       {selectedOrder && (
         <div
           className="order-modal-overlay"
-          onClick={() => setSelectedOrder(null)}
+          onClick={() => {
+            if (!saving) {
+              setSelectedOrder(null);
+            }
+          }}
         >
           <section
             className="order-modal"
@@ -591,7 +638,13 @@ export default function AdminOrdersPage() {
               </div>
 
               <button
-                onClick={() => setSelectedOrder(null)}
+                type="button"
+                onClick={() => {
+                  if (!saving) {
+                    setSelectedOrder(null);
+                  }
+                }}
+                disabled={saving}
                 aria-label="Close order details"
               >
                 <X size={21} />
@@ -696,11 +749,14 @@ export default function AdminOrdersPage() {
                 <select
                   id="order-status"
                   value={updatedStatus}
-                  onChange={(event) =>
+                  disabled={saving}
+                  onChange={(event) => {
                     setUpdatedStatus(
                       event.target.value as OrderStatus
-                    )
-                  }
+                    );
+                    setErrorMessage("");
+                    setSuccessMessage("");
+                  }}
                 >
                   {statusOptions.map((status) => (
                     <option key={status} value={status}>
@@ -726,6 +782,7 @@ export default function AdminOrdersPage() {
                 type="button"
                 className="order-cancel-btn"
                 onClick={() => setSelectedOrder(null)}
+                disabled={saving}
               >
                 Close
               </button>
@@ -741,7 +798,7 @@ export default function AdminOrdersPage() {
               >
                 {saving ? (
                   <>
-                    <LoaderCircle size={16} />
+                    <LoaderCircle size={16} className="animate-spin" />
                     Saving...
                   </>
                 ) : (

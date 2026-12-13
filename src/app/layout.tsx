@@ -1,7 +1,9 @@
+
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import "./globals.css";
+import RoyalBazarChatbot from "@/components/RoyalBazarChatbot";
 
 export const metadata: Metadata = {
   title: "Royal Bazar | Premium Men's Fashion",
@@ -41,7 +43,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <RoyalBazarChatbot />
+      </body>
     </html>
   );
 }
